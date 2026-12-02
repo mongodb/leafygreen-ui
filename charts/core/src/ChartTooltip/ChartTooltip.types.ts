@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import { type SeriesName } from '@lg-charts/series-provider';
-import type { TooltipComponentOption } from 'echarts';
 import { type CallbackDataParams } from 'echarts/types/dist/shared';
 
 /**
@@ -69,6 +68,17 @@ export interface CustomRowSeriesInfo {
   value: OptionDataValue | null | undefined;
 }
 
+export interface TooltipPositionInfo {
+  cursor: [number, number];
+  tooltipSize: [number, number];
+  chartSize: [number, number];
+  chartRect: DOMRect;
+}
+
+export type TooltipPositionCallback = (
+  info: TooltipPositionInfo,
+) => [number, number];
+
 export interface ChartTooltipProps {
   sort?: (seriesA: SeriesInfo, seriesB: SeriesInfo) => number;
   seriesValueFormatter?: (value: OptionDataValue) => ReactNode;
@@ -96,14 +106,15 @@ export interface ChartTooltipProps {
     seriesData: Array<CustomRowSeriesInfo>,
   ) => CustomRowInfo | null | undefined;
   /**
-   * Set to false to allow the tooltip to overflow the chart, typically set along with position. Default to true.
+   * Set to false to allow the tooltip to overflow the chart, typically set along with position.
+   * @default true
    */
   confine?: boolean;
   /**
    * Custom positioning callback for the tooltip. Passed through to the ECharts tooltip option.
    * (point, params, dom, rect, size) => [x, y].
    */
-  position?: TooltipComponentOption['position'];
+  position?: TooltipPositionCallback;
 }
 
 export interface CallbackSeriesDataPoint extends CallbackDataParams {

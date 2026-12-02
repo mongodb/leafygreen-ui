@@ -3,9 +3,10 @@ import { render } from '@testing-library/react';
 
 import { ChartInstance } from '../Chart/hooks/useChart.types';
 import { ChartContext } from '../ChartContext/ChartContext';
-import { updateOptions } from '../Echart/updateUtils';
+import { updateOptions } from '../Echart/utils';
 
 import { XAxis } from './XAxis';
+import { XAxisProps } from './XAxis.types';
 
 const createMockChartInstance = (
   overrides: Partial<ChartInstance> = {},
@@ -96,6 +97,25 @@ describe('@lg-charts/core/XAxis', () => {
 
     expect(getMergedAxisLabelOptions(mockChart)).toMatchObject({
       align: 'center',
+      alignMinLabel: undefined,
+      alignMaxLabel: undefined,
+      showMinLabel: undefined,
+      showMaxLabel: undefined,
+    });
+  });
+
+  test('ignores alignEdgeLabels on category axes', () => {
+    const mockChart = createMockChartInstance();
+    const categoryProps = {
+      type: 'category',
+      alignEdgeLabels: true,
+    } as XAxisProps;
+
+    render(<XAxis {...categoryProps} />, {
+      wrapper: createWrapper(mockChart),
+    });
+
+    expect(getAxisLabelOptions(mockChart)).toMatchObject({
       alignMinLabel: undefined,
       alignMaxLabel: undefined,
       showMinLabel: undefined,

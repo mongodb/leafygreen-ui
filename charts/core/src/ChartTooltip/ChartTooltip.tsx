@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import { cx } from '@leafygreen-ui/emotion';
@@ -50,6 +50,27 @@ export function ChartTooltip({
    */
   const prevPinnedRef = useRef(false);
   const wasPinnedRef = useRef(false);
+
+  const echartsPosition = useMemo(
+    () =>
+      position &&
+      ((
+        point: [number, number],
+        _params: unknown,
+        tooltipElement: HTMLElement,
+        _rect: unknown,
+        size: { contentSize: [number, number]; viewSize: [number, number] },
+      ) =>
+        position({
+          cursor: point,
+          tooltipSize: size.contentSize,
+          chartSize: size.viewSize,
+          chartRect: (
+            tooltipElement.parentElement ?? tooltipElement
+          ).getBoundingClientRect(),
+        })),
+    [position],
+  );
 
   const formatTooltip = useCallback(
     (seriesData: Array<CallbackSeriesDataPoint>) => {
@@ -157,7 +178,7 @@ export function ChartTooltip({
         /* LOGIC PROPERTIES */
         alwaysShowContent,
         confine,
-        position,
+        position: echartsPosition,
         enterable: tooltipPinned,
         renderMode: 'html',
         showContent,
@@ -215,7 +236,7 @@ export function ChartTooltip({
     axisPointer,
     className,
     confine,
-    position,
+    echartsPosition,
   ]);
 
   return null;
