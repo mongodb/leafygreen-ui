@@ -19,14 +19,15 @@ const getXAxisOptions = (
 ): Omit<EChartOptions, 'series'> => {
   const alignEdgeLabels =
     props.type !== AxisType.Category && props.alignEdgeLabels;
+  const defaultShowEdgeLabel = props.type === AxisType.Time ? false : undefined;
   const axisOptions = merge(getAxisOptions(theme, props), {
     axisLabel: {
       align: 'center',
       margin: spacing[400],
       alignMinLabel: alignEdgeLabels ? 'left' : undefined,
       alignMaxLabel: alignEdgeLabels ? 'right' : undefined,
-      showMinLabel: alignEdgeLabels ? true : undefined,
-      showMaxLabel: alignEdgeLabels ? true : undefined,
+      showMinLabel: alignEdgeLabels ? true : defaultShowEdgeLabel,
+      showMaxLabel: alignEdgeLabels ? true : defaultShowEdgeLabel,
     },
     nameTextStyle: {
       lineHeight: spacing[400],

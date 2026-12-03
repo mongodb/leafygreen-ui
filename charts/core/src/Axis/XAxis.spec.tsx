@@ -56,13 +56,22 @@ const getAxisLabelOptions = (mockChart: ChartInstance) =>
   (mockChart.updateOptions as jest.Mock).mock.calls[0][0].xAxis.axisLabel;
 
 describe('@lg-charts/core/XAxis', () => {
-  test('centers every label by default', () => {
-    const mockChart = createMockChartInstance();
+  test('centers every label and keeps the axis type edge label defaults', () => {
+    const timeChart = createMockChartInstance();
+    const valueChart = createMockChartInstance();
 
-    render(<XAxis type="time" />, { wrapper: createWrapper(mockChart) });
+    render(<XAxis type="time" />, { wrapper: createWrapper(timeChart) });
+    render(<XAxis type="value" />, { wrapper: createWrapper(valueChart) });
 
-    expect(getAxisLabelOptions(mockChart)).toMatchObject({ align: 'center' });
-    expect(getAxisLabelOptions(mockChart)).toMatchObject({
+    expect(getAxisLabelOptions(timeChart)).toMatchObject({
+      align: 'center',
+      alignMinLabel: undefined,
+      alignMaxLabel: undefined,
+      showMinLabel: false,
+      showMaxLabel: false,
+    });
+    expect(getAxisLabelOptions(valueChart)).toMatchObject({
+      align: 'center',
       alignMinLabel: undefined,
       alignMaxLabel: undefined,
       showMinLabel: undefined,
@@ -99,8 +108,8 @@ describe('@lg-charts/core/XAxis', () => {
       align: 'center',
       alignMinLabel: undefined,
       alignMaxLabel: undefined,
-      showMinLabel: undefined,
-      showMaxLabel: undefined,
+      showMinLabel: false,
+      showMaxLabel: false,
     });
   });
 

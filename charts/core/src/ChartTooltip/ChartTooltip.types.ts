@@ -111,8 +111,8 @@ export interface ChartTooltipProps {
    */
   confine?: boolean;
   /**
-   * Custom positioning callback for the tooltip. Passed through to the ECharts tooltip option.
-   * (point, params, dom, rect, size) => [x, y].
+   * Custom positioning callback for the tooltip.
+   * ({ cursor, tooltipSize, chartSize, chartRect }) => [x, y], relative to the chart.
    */
   position?: TooltipPositionCallback;
 }
