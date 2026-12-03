@@ -4,4 +4,6 @@ export type {
   CustomRowInfo,
   CustomRowSeriesInfo,
   SeriesInfo,
+  TooltipPositionCallback,
+  TooltipPositionInfo,
 } from './ChartTooltip.types';

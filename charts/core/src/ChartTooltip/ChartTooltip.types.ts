@@ -68,6 +68,17 @@ export interface CustomRowSeriesInfo {
   value: OptionDataValue | null | undefined;
 }
 
+export interface TooltipPositionInfo {
+  cursor: [number, number];
+  tooltipSize: [number, number];
+  chartSize: [number, number];
+  chartRect: DOMRect;
+}
+
+export type TooltipPositionCallback = (
+  info: TooltipPositionInfo,
+) => [number, number];
+
 export interface ChartTooltipProps {
   sort?: (seriesA: SeriesInfo, seriesB: SeriesInfo) => number;
   seriesValueFormatter?: (value: OptionDataValue) => ReactNode;
@@ -94,6 +105,16 @@ export interface ChartTooltipProps {
   customRow?: (
     seriesData: Array<CustomRowSeriesInfo>,
   ) => CustomRowInfo | null | undefined;
+  /**
+   * Set to false to allow the tooltip to overflow the chart, typically set along with position.
+   * @default true
+   */
+  confine?: boolean;
+  /**
+   * Custom positioning callback for the tooltip.
+   * ({ cursor, tooltipSize, chartSize, chartRect }) => [x, y], relative to the chart.
+   */
+  position?: TooltipPositionCallback;
 }
 
 export interface CallbackSeriesDataPoint extends CallbackDataParams {

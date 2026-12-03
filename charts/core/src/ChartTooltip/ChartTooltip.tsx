@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import { cx } from '@leafygreen-ui/emotion';
@@ -26,6 +26,8 @@ export function ChartTooltip({
   sort,
   axisPointer = 'line',
   className,
+  confine = true,
+  position,
 }: ChartTooltipProps) {
   const { isSomeChartHovered } = useChartGroupHoverContext() || {};
   const { enableTooltipSync } = useChartGroupStableContext() || {};
@@ -48,6 +50,27 @@ export function ChartTooltip({
    */
   const prevPinnedRef = useRef(false);
   const wasPinnedRef = useRef(false);
+
+  const echartsPosition = useMemo(
+    () =>
+      position &&
+      ((
+        point: [number, number],
+        _params: unknown,
+        tooltipElement: HTMLElement,
+        _rect: unknown,
+        size: { contentSize: [number, number]; viewSize: [number, number] },
+      ) =>
+        position({
+          cursor: point,
+          tooltipSize: size.contentSize,
+          chartSize: size.viewSize,
+          chartRect: (
+            tooltipElement.parentElement ?? tooltipElement
+          ).getBoundingClientRect(),
+        })),
+    [position],
+  );
 
   const formatTooltip = useCallback(
     (seriesData: Array<CallbackSeriesDataPoint>) => {
@@ -154,7 +177,8 @@ export function ChartTooltip({
       tooltip: {
         /* LOGIC PROPERTIES */
         alwaysShowContent,
-        confine: true,
+        confine,
+        position: echartsPosition,
         enterable: tooltipPinned,
         renderMode: 'html',
         showContent,
@@ -211,6 +235,8 @@ export function ChartTooltip({
     updateOptions,
     axisPointer,
     className,
+    confine,
+    echartsPosition,
   ]);
 
   return null;

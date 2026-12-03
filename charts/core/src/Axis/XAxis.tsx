@@ -10,16 +10,24 @@ import { useChartContext } from '../ChartContext';
 import { type EChartOptions } from '../Echart';
 
 import { getAxisOptions, unsetAxisOptions } from './Axis';
+import { AxisType } from './Axis.types';
 import { XAxisProps } from './XAxis.types';
 
 const getXAxisOptions = (
   theme: Theme,
   props: XAxisProps,
 ): Omit<EChartOptions, 'series'> => {
+  const alignEdgeLabels =
+    props.type !== AxisType.Category && props.alignEdgeLabels;
+  const defaultShowEdgeLabel = props.type === AxisType.Time ? false : undefined;
   const axisOptions = merge(getAxisOptions(theme, props), {
     axisLabel: {
       align: 'center',
       margin: spacing[400],
+      alignMinLabel: alignEdgeLabels ? 'left' : undefined,
+      alignMaxLabel: alignEdgeLabels ? 'right' : undefined,
+      showMinLabel: alignEdgeLabels ? true : defaultShowEdgeLabel,
+      showMaxLabel: alignEdgeLabels ? true : defaultShowEdgeLabel,
     },
     nameTextStyle: {
       lineHeight: spacing[400],

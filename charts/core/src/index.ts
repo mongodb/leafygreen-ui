@@ -24,6 +24,8 @@ export {
   type CustomRowInfo,
   type CustomRowSeriesInfo,
   type SeriesInfo,
+  type TooltipPositionCallback,
+  type TooltipPositionInfo,
 } from './ChartTooltip';
 export {
   EventMarkerLine,

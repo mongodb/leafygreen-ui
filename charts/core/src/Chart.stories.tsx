@@ -16,7 +16,10 @@ import { css } from '@leafygreen-ui/emotion';
 
 import { ChartProps } from './Chart/Chart.types';
 import { ChartHeaderProps } from './ChartHeader/ChartHeader.types';
-import { ChartTooltipProps } from './ChartTooltip/ChartTooltip.types';
+import {
+  ChartTooltipProps,
+  TooltipPositionCallback,
+} from './ChartTooltip/ChartTooltip.types';
 import { ContinuousAxisProps } from './Axis';
 import { type ChartGroupProviderProps } from './ChartGroupContext';
 import { LineProps } from './Series';
@@ -1043,6 +1046,70 @@ export const WithXAxisWithLabel: StoryObj<{}> = {
         ))}
       </Chart>
     );
+  },
+};
+
+export const WithXAxisAlignedEdgeLabels: StoryObj<{}> = {
+  render: () => {
+    return (
+      <div style={{ width: 360 }}>
+        <Chart>
+          <XAxis type="time" alignEdgeLabels />
+          {seriesData.map(({ name, data }) => (
+            <Line name={name} data={data} key={name} />
+          ))}
+        </Chart>
+      </div>
+    );
+  },
+};
+
+const positionBesideCursor: TooltipPositionCallback = ({
+  cursor: [x, y],
+  tooltipSize: [width, height],
+  chartRect,
+}) => {
+  const gap = 16;
+  const fitsRight = chartRect.left + x + gap + width <= window.innerWidth;
+
+  return [fitsRight ? x + gap : x - gap - width, y - height / 2];
+};
+
+export const WithTooltipBesideCursorInNarrowChart: StoryObj<{}> = {
+  render: () => {
+    return (
+      <div style={{ width: 360, margin: '160px auto' }}>
+        <Chart data-testid="chart-component">
+          <ChartTooltip confine={false} position={positionBesideCursor} />
+          <XAxis type="time" alignEdgeLabels />
+          <YAxis type="value" />
+          {seriesData.map(({ name, data }) => (
+            <Line name={name} data={data} key={name} />
+          ))}
+        </Chart>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const chartContainerElement = getByTestId(canvasElement, 'chart-component');
+
+    const echartsInstance = await waitFor(function CaptureEChartsInstance() {
+      const instance = getInstanceByDom(chartContainerElement);
+      if (!instance) throw new Error('ECharts instance not found');
+      const option = instance.getOption() as EChartsOption;
+      expect((option.series as Array<SeriesOption>).length).toBe(
+        seriesData.length,
+      );
+      return instance;
+    });
+
+    await waitFor(function TriggerTooltip() {
+      echartsInstance.dispatchAction(
+        { type: 'showTip', seriesIndex: 0, dataIndex: 0 },
+        { flush: true },
+      );
+      expect(canvasElement.querySelector('.lg-chart-tooltip')).toBeVisible();
+    });
   },
 };
 
