@@ -67,6 +67,7 @@ import {
  * @param props.portalContainer HTML element that the popover is portaled within.
  * @param props.portalRef A ref for the Portal element.
  * @param props.scrollContainer HTML ancestor element that's scrollable to position the popover accurately within scrolling containers.
+ * @param props.shouldFlip Whether the popover should flip to stay in view when there is not enough space. Defaults to `true`.
  */
 export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
   (
@@ -82,6 +83,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
       maxHeight,
       maxWidth,
       refEl,
+      shouldFlip = true,
       ...rest
     }: PopoverProps,
     fwdRef,
@@ -190,12 +192,13 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
           ({ rects }) => getOffsetValue(align, spacing, rects),
           [align, spacing],
         ),
-        flip({
-          boundary: scrollContainer ?? 'clippingAncestors',
-          mainAxis: true,
-          crossAxis: true,
-          fallbackAxisSideDirection: 'start',
-        }),
+        shouldFlip &&
+          flip({
+            boundary: scrollContainer ?? 'clippingAncestors',
+            mainAxis: true,
+            crossAxis: true,
+            fallbackAxisSideDirection: 'start',
+          }),
         size({
           apply: calculateSize,
         }),

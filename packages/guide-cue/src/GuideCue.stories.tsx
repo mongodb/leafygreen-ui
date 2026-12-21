@@ -116,6 +116,9 @@ const meta: StoryMetaType<any> = {
       control: { type: 'radio' },
       options: Object.values(TooltipJustify),
     },
+    shouldFlip: {
+      control: 'boolean',
+    },
   },
   args: {
     title: 'New feature',
@@ -125,6 +128,7 @@ const meta: StoryMetaType<any> = {
     currentStep: 2,
     tooltipAlign: TooltipAlign.Top,
     tooltipJustify: TooltipJustify.Middle,
+    shouldFlip: true,
   },
 };
 

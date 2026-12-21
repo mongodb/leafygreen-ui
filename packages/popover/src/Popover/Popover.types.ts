@@ -344,6 +344,15 @@ export type PopoverProps = {
   refEl?: React.RefObject<HTMLElement>;
 
   /**
+   * Determines whether the popover should flip to the opposite side of the reference element
+   * (and shift along the cross axis) to stay in view when there is not enough space.
+   * When `false`, the popover always renders at the provided `align` and `justify` placement.
+   *
+   * default: `true`
+   */
+  shouldFlip?: boolean;
+
+  /**
    * Specifies the amount of spacing (in pixels) between the trigger element and the Popover content.
    *
    * default: `4`

@@ -71,6 +71,7 @@ const stopClickPropagation = (evt: React.MouseEvent) => {
  * @param props.portalClassName Classname applied to root element of the portal.
  * @param props.portalRef A ref for the portal element
  * @param props.onClose Callback that is fired when the tooltip is closed.
+ * @param props.shouldFlip Whether the tooltip should flip to stay in view when there is not enough space. Defaults to `true`.
  */
 function Tooltip({
   initialOpen = false,
@@ -93,6 +94,7 @@ function Tooltip({
   scrollContainer,
   popoverZIndex,
   refEl,
+  shouldFlip = true,
   className,
   children,
   trigger,
@@ -149,6 +151,7 @@ function Tooltip({
   const popoverProps = {
     popoverZIndex,
     refEl,
+    shouldFlip,
     spacing,
     ...getPopoverRenderModeProps({
       dismissMode: DismissMode.Manual,

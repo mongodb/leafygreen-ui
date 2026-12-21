@@ -35,6 +35,7 @@ function GuideCue({
   tooltipAlign = TooltipAlign.Top,
   tooltipJustify = TooltipJustify.Middle,
   beaconAlign = Align.CenterHorizontal,
+  shouldFlip = true,
   ...tooltipProps
 }: GuideCueProps) {
   const { darkMode, theme } = useDarkMode(darkModeProp);
@@ -125,6 +126,7 @@ function GuideCue({
     onEscClose,
     handleButtonClick,
     handleCloseClick,
+    shouldFlip,
     ...tooltipProps,
   };
 
@@ -154,6 +156,7 @@ function GuideCue({
             adjustOnMutation={true}
             dismissMode={DismissMode.Manual}
             renderMode={RenderMode.TopLayer}
+            shouldFlip={shouldFlip}
             ref={beaconRef}
           >
             {/* The beacon is using the popover component to position itself */}
