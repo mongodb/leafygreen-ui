@@ -154,6 +154,31 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
      */
     const calculateSize = useCallback<Required<SizeOptions>['apply']>(
       ({ elements, availableHeight, availableWidth }) => {
+        /**
+         * When flipping is disabled, the popover stays on its given side even if it overflows the boundary,
+         * so we don't restrict it to the available space (shrinking it would make it overlap the reference element).
+         * Only the provided maxHeight/maxWidth are applied.
+         */
+        if (!shouldFlip) {
+          const sizeProperties = [
+            [popoverCSSProperties.maxHeight, maxHeight],
+            [popoverCSSProperties.maxWidth, maxWidth],
+          ] as const;
+
+          sizeProperties.forEach(([property, value]) => {
+            if (value === undefined) {
+              elements.floating.style.removeProperty(property);
+            } else {
+              elements.floating.style.setProperty(
+                property,
+                Math.max(value, 0).toFixed(0) + 'px',
+              );
+            }
+          });
+
+          return;
+        }
+
         // `availableHeight` & availableWidth can be negative so we need to clamp above 0
         // If no maxHeight/maxWidth are provided, we default to the availableHeight/availableWidth
         const clampedMaxHeight = Math.max(
@@ -180,7 +205,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
           maxWidthCSSValue,
         );
       },
-      [maxHeight, maxWidth],
+      [maxHeight, maxWidth, shouldFlip],
     );
 
     const { context, elements, placement, refs, strategy, x, y } = useFloating({
