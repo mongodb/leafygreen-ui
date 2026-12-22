@@ -67,6 +67,7 @@ import {
  * @param props.portalContainer HTML element that the popover is portaled within.
  * @param props.portalRef A ref for the Portal element.
  * @param props.scrollContainer HTML ancestor element that's scrollable to position the popover accurately within scrolling containers.
+ * @param props.shouldFlip Whether the popover should flip to stay in view when there is not enough space. Defaults to `true`.
  */
 export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
   (
@@ -82,6 +83,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
       maxHeight,
       maxWidth,
       refEl,
+      shouldFlip = true,
       ...rest
     }: PopoverProps,
     fwdRef,
@@ -152,6 +154,32 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
      */
     const calculateSize = useCallback<Required<SizeOptions>['apply']>(
       ({ elements, availableHeight, availableWidth }) => {
+        /**
+         * When flipping is disabled, the popover stays on its given side even if it overflows the boundary,
+         * so we don't restrict it to the available space (shrinking it would make it overlap the reference element).
+         * Only the provided maxHeight/maxWidth are applied.
+         *
+         * Note: Without a provided value, the property is set to `none` rather than removed,
+         * since custom properties inherit, and a nested popover would otherwise pick up an ancestor popover's constraints.
+         */
+        if (!shouldFlip) {
+          const sizeProperties = [
+            [popoverCSSProperties.maxHeight, maxHeight],
+            [popoverCSSProperties.maxWidth, maxWidth],
+          ] as const;
+
+          sizeProperties.forEach(([property, value]) => {
+            elements.floating.style.setProperty(
+              property,
+              value === undefined
+                ? 'none'
+                : Math.max(value, 0).toFixed(0) + 'px',
+            );
+          });
+
+          return;
+        }
+
         // `availableHeight` & availableWidth can be negative so we need to clamp above 0
         // If no maxHeight/maxWidth are provided, we default to the availableHeight/availableWidth
         const clampedMaxHeight = Math.max(
@@ -178,7 +206,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
           maxWidthCSSValue,
         );
       },
-      [maxHeight, maxWidth],
+      [maxHeight, maxWidth, shouldFlip],
     );
 
     const { context, elements, placement, refs, strategy, x, y } = useFloating({
@@ -190,12 +218,13 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
           ({ rects }) => getOffsetValue(align, spacing, rects),
           [align, spacing],
         ),
-        flip({
-          boundary: scrollContainer ?? 'clippingAncestors',
-          mainAxis: true,
-          crossAxis: true,
-          fallbackAxisSideDirection: 'start',
-        }),
+        shouldFlip &&
+          flip({
+            boundary: scrollContainer ?? 'clippingAncestors',
+            mainAxis: true,
+            crossAxis: true,
+            fallbackAxisSideDirection: 'start',
+          }),
         size({
           apply: calculateSize,
         }),

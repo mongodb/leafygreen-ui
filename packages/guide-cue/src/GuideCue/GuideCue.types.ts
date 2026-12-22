@@ -127,4 +127,11 @@ export type GuideCueProps = ModifiedTooltipProps &
      * @default 'center-horizontal'
      */
     beaconAlign?: BeaconAlign;
+
+    /**
+     * Determines whether the tooltip (and beacon) should flip to the opposite side of the reference element to stay in view when there is not enough space, e.g. while scrolling.
+     * When `false`, the tooltip always renders at the provided `tooltipAlign` and `tooltipJustify` placement.
+     * @default true
+     */
+    shouldFlip?: boolean;
   };
