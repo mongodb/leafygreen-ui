@@ -49,11 +49,6 @@ interface ScrollablePopoverProps {
   shouldFlip: boolean;
 }
 
-/**
- * Renders an active, top-aligned Popover inside a viewport-sized scroll container.
- * The play function scrolls the reference element to the top edge of the viewport,
- * leaving no room for the popover above it.
- */
 const ScrollablePopover = ({ shouldFlip }: ScrollablePopoverProps) => {
   const referenceRef = useRef<HTMLDivElement>(null);
 
@@ -120,6 +115,7 @@ const scrollReferenceToTop = async (canvasElement: HTMLElement) => {
   const reference = canvas.getByTestId('reference');
 
   await waitForPopoverToSettle(popover);
+  const initialHeight = popover.getBoundingClientRect().height;
 
   // Before scrolling there is room above the reference, so the popover renders on top
   await waitFor(() => {
@@ -138,12 +134,13 @@ const scrollReferenceToTop = async (canvasElement: HTMLElement) => {
     );
   });
 
-  return { popover, reference };
+  return { popover, reference, initialHeight };
 };
 
 const meta: StoryMetaType<typeof Popover> = {
   title: 'Composition/Overlays/Popover/Interactions',
   component: Popover,
+  tags: ['!autodocs'],
   parameters: {
     default: null,
     chromatic: {
@@ -169,11 +166,14 @@ export const ShouldFlipTrueFlipsWhenOutOfSpace: StoryObj<typeof Popover> = {
 export const ShouldFlipFalseKeepsPlacement: StoryObj<typeof Popover> = {
   render: () => <ScrollablePopover shouldFlip={false} />,
   play: async ({ canvasElement }) => {
-    const { popover, reference } = await scrollReferenceToTop(canvasElement);
+    const { popover, reference, initialHeight } = await scrollReferenceToTop(
+      canvasElement,
+    );
 
-    // The popover keeps its `top` placement even though it no longer fits
+    // The popover keeps its `top` placement and its size even though it no longer fits
     await waitFor(() => {
       expectToBeCloseTo(getGapAbove(popover, reference), spacing[100]);
+      expectToBeCloseTo(popover.getBoundingClientRect().height, initialHeight);
     });
   },
 };

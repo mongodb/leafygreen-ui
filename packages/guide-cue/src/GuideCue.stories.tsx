@@ -244,7 +244,7 @@ const spacing = css`
 `;
 
 export const MultistepDemo: StoryFn<GuideCueProps> = (args: GuideCueProps) => {
-  const { darkMode } = args;
+  const { darkMode, shouldFlip } = args;
   const [open, setOpen] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
   // For demo purposes all refs are created in this file
@@ -295,6 +295,7 @@ export const MultistepDemo: StoryFn<GuideCueProps> = (args: GuideCueProps) => {
       </div>
       <GuideCue
         darkMode={darkMode}
+        shouldFlip={shouldFlip}
         open={open}
         setOpen={setOpen}
         refEl={triggers[currentStep - 1]}

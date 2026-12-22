@@ -309,6 +309,7 @@ export type PopoverProps = {
    * Restricts the height of the popover.
    * If the `maxHeight` provided is _greater than_ the available space above or below the reference element,
    * the height will be restricted to the available space (i.e. the popover will not overflow the viewport).
+   * This available space restriction only applies when `shouldFlip` is `true`. When `shouldFlip` is `false`, only the provided `maxHeight` is applied.
    *
    * Note: Any `max-height` applied with additional CSS will take precedence, and will override the "available space" calculation
    *
@@ -320,6 +321,7 @@ export type PopoverProps = {
    * Restricts the width of the popover.
    * If the `maxWidth` provided is _greater than_ the available space left or right of the referent element,
    * the width will be restricted to the available space (i.e. the popover will not overflow the viewport).
+   * This available space restriction only applies when `shouldFlip` is `true`. When `shouldFlip` is `false`, only the provided `maxWidth` is applied.
    *
    * Note: Any `max-width` applied with additional CSS will take precedence, and will override the "available space" calculation
    *

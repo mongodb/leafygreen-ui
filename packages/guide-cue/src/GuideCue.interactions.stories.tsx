@@ -39,11 +39,6 @@ const referenceStyles = css`
   outline: 1px solid ${palette.gray.base};
 `;
 
-/**
- * Renders an open, top-aligned, multi-step GuideCue with `shouldFlip={false}` inside a viewport-sized scroll container.
- * The play function scrolls the reference element to the top edge of the viewport,
- * leaving no room for the tooltip above the beacon.
- */
 const ScrollableGuideCue = () => {
   const [open, setOpen] = useState(true);
   const referenceRef = useRef<HTMLDivElement>(null);
@@ -93,6 +88,7 @@ const waitForPopoverToSettle = (popoverElement: HTMLElement) =>
 const meta: StoryMetaType<typeof GuideCue> = {
   title: 'Composition/Overlays/GuideCue/Interactions',
   component: GuideCue,
+  tags: ['!autodocs'],
   parameters: {
     default: null,
     chromatic: {
