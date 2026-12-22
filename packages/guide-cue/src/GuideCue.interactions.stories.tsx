@@ -76,6 +76,20 @@ const ScrollableGuideCue = () => {
   );
 };
 
+/**
+ * Waits for the popover's opening transition (opacity & scale) to finish,
+ * so measurements aren't taken mid-transition.
+ */
+const waitForPopoverToSettle = (popoverElement: HTMLElement) =>
+  waitFor(
+    () => {
+      const { opacity, transform } = getComputedStyle(popoverElement);
+      expect(opacity).toBe('1');
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform);
+    },
+    { timeout: 2000 },
+  );
+
 const meta: StoryMetaType<typeof GuideCue> = {
   title: 'Composition/Overlays/GuideCue/Interactions',
   component: GuideCue,
@@ -102,13 +116,14 @@ export const ShouldFlipFalseKeepsPlacement: StoryObj<typeof GuideCue> = {
       reference.getBoundingClientRect().top -
       tooltip.getBoundingClientRect().bottom;
 
+    // The tooltip is rendered inside a top-layer popover element
+    const tooltipPopover = tooltip.closest<HTMLElement>('[popover]');
+    expect(tooltipPopover).not.toBeNull();
+    await waitForPopoverToSettle(tooltipPopover!);
+
     // Before scrolling there is room above the beacon, so the tooltip renders on top
-    let initialGap = 0;
-    await waitFor(() => {
-      expect(tooltip).toBeVisible();
-      initialGap = getGapAbove();
-      expect(initialGap).toBeGreaterThan(0);
-    });
+    const initialGap = getGapAbove();
+    expect(initialGap).toBeGreaterThan(0);
 
     scrollContainer.scrollTo({
       top: REFERENCE_OFFSET_TOP - REFERENCE_DISTANCE_FROM_TOP_AFTER_SCROLL,

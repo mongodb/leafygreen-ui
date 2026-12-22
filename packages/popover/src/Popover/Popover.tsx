@@ -158,6 +158,9 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
          * When flipping is disabled, the popover stays on its given side even if it overflows the boundary,
          * so we don't restrict it to the available space (shrinking it would make it overlap the reference element).
          * Only the provided maxHeight/maxWidth are applied.
+         *
+         * Note: Without a provided value, the property is set to `none` rather than removed,
+         * since custom properties inherit, and a nested popover would otherwise pick up an ancestor popover's constraints.
          */
         if (!shouldFlip) {
           const sizeProperties = [
@@ -166,14 +169,12 @@ export const Popover = forwardRef<HTMLDivElement, PopoverComponentProps>(
           ] as const;
 
           sizeProperties.forEach(([property, value]) => {
-            if (value === undefined) {
-              elements.floating.style.removeProperty(property);
-            } else {
-              elements.floating.style.setProperty(
-                property,
-                Math.max(value, 0).toFixed(0) + 'px',
-              );
-            }
+            elements.floating.style.setProperty(
+              property,
+              value === undefined
+                ? 'none'
+                : Math.max(value, 0).toFixed(0) + 'px',
+            );
           });
 
           return;

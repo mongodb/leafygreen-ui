@@ -99,11 +99,27 @@ const getGapBelow = (popover: HTMLElement, reference: HTMLElement) =>
 const expectToBeCloseTo = (actual: number, expected: number) =>
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1);
 
+/**
+ * Waits for the popover's opening transition (opacity & scale) to finish,
+ * so measurements aren't taken mid-transition.
+ */
+const waitForPopoverToSettle = (popoverElement: HTMLElement) =>
+  waitFor(
+    () => {
+      const { opacity, transform } = getComputedStyle(popoverElement);
+      expect(opacity).toBe('1');
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform);
+    },
+    { timeout: 2000 },
+  );
+
 const scrollReferenceToTop = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
   const scrollContainer = canvas.getByTestId('scroll-container');
   const popover = await canvas.findByTestId('popover');
   const reference = canvas.getByTestId('reference');
+
+  await waitForPopoverToSettle(popover);
 
   // Before scrolling there is room above the reference, so the popover renders on top
   await waitFor(() => {
